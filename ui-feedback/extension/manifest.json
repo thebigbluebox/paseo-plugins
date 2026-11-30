@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Paseo UI Feedback",
+  "version": "0.1.0",
+  "description": "Select part of a page, say what's wrong, and start a Paseo workspace to fix it.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "nativeMessaging",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Report a UI issue (Alt+Shift+F)"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Select an area and report a UI issue"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3i+A3nkbZqfexW+lgPrgNL7O0q7S3d14of/WcTfyaRb45HIl4K5AzW/gn8hW76q2akgPGxLwakYr64F2VBoufFG//WcH363KN1FzLglA9XlqScgxKHBoiI83ul5hOXpAFo+hwOeeQqTOedpl94MWVp0l3XZKO+wM0YkKLwWfPDmT0tE1M1fJoPuDiHaHg0hI6Zu8lFjkSKLBNfVUYHNlmQwFO9/Zypn+PBaBkb3W37SxhDPf2FMnzAiqy0jjxIxTBPHyFT0MYHjHpyKIYLgoqcR8cbEHkd5hR2xXmPg82d30V1IibQRUxi7AFoyAaQHZ1SJEi62MutdxnjHdT5httwIDAQAB"
+}

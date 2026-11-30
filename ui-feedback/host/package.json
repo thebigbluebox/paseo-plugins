@@ -1,0 +1,12 @@
+{
+  "name": "paseo-ui-feedback-host",
+  "version": "1.0.0",
+  "description": "Chrome native messaging host that turns UI feedback into Paseo workspaces",
+  "scripts": {},
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@getpaseo/client": "0.17.5"
+  }
+}

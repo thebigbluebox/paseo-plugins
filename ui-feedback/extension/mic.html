@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Paseo UI Feedback · Microphone</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; background: #141414; color: #e8e8ea; display: grid; place-items: center; height: 100vh; margin: 0; }
+    .card { text-align: center; max-width: 380px; }
+    button { margin-top: 12px; font: inherit; padding: 8px 18px; border-radius: 8px; border: 0; background: #e8e8ea; color: #141414; cursor: pointer; }
+    #msg { margin-top: 12px; color: #a1a1a6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Allow microphone</h2>
+    <p>Voice prompts need mic access once. After that it works on every site.</p>
+    <button id="allow">Allow microphone</button>
+    <div id="msg"></div>
+  </div>
+  <script src="mic.js"></script>
+</body>
+</html>

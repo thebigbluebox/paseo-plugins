@@ -9,6 +9,12 @@ Local Paseo plugins, one per folder. Each folder has its own `paseo-plugin.json`
 | [gruvbox-material](gruvbox-material) | Gruvbox Material dark and light themes, in hard, medium and soft contrast |
 | [triage](triage) | A deck of cards for every agent that needs attention: reply, allow or deny, skip, archive, or open |
 
+## Browser extension
+
+| Tool | What it does |
+| --- | --- |
+| [ui-feedback](ui-feedback) | Chrome extension: select part of any web page, type or dictate what's wrong, and a new Paseo worktree workspace starts with an agent and the screenshot. Not a Paseo plugin; see its README for setup. |
+
 ## Develop
 
 ```bash

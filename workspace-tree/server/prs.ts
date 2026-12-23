@@ -6,13 +6,15 @@
  * its worktree's HEAD has been on, read from that worktree's reflog. Each repository's PRs come
  * from one `gh pr list` call, matched to workspaces by head branch.
  */
-import type { PaseoApi } from "@getpaseo/client";
+import type { PluginHandlerContext } from "@getpaseo/plugin/server";
 import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import type { PullRequest } from "../shared/prs";
+
+type PaseoApi = PluginHandlerContext["paseo"];
 
 const run = promisify(execFile);
 const PR_CACHE_MS = 60_000;

@@ -5,7 +5,9 @@
  * with Paseo's default color. It has no label catalog call, so `listLabelNames` collects the names
  * assigned to workspaces; a label no workspace carries is not listed.
  */
-import type { PaseoApi } from "@getpaseo/client";
+import type { PluginHandlerContext } from "@getpaseo/plugin/server";
+
+type PaseoApi = PluginHandlerContext["paseo"];
 
 const PAGE_SIZE = 200;
 

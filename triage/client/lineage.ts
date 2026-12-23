@@ -1,9 +1,8 @@
 /**
- * Where a card's work came from: the workspace it was spawned from, and the task the agent was
- * first given.
+ * Where a card's work came from: the workspace it was spawned from.
  */
-import type { AgentRef, WorkspaceRef } from "@getpaseo/plugin/client";
-import { getPaseoClient, usePaseo } from "@getpaseo/plugin/client";
+import type { WorkspaceRef } from "@getpaseo/plugin/client";
+import { getPaseoClient } from "@getpaseo/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 
 export interface ParentWorkspace {
@@ -33,41 +32,10 @@ export function useParentWorkspace(workspace: WorkspaceRef | null) {
 }
 
 /**
- * The first prompt an agent was given: what the work is, when the latest prompt is only
- * "continue". Reads from the start of its history.
- */
-/**
  * Messages delivered on the user's side by Paseo or another agent, not typed by the user: a
  * subagent's report (`<agent-message …>`), a system reminder, a slash command's expansion. They
  * open with a markup tag, which a real prompt practically never does.
  */
 export function isInjected(text: string): boolean {
   return /^\s*<[a-zA-Z][\w-]*[\s>]/.test(text);
-}
-
-export function useTask(agent: AgentRef) {
-  const paseo = usePaseo();
-  return useQuery({
-    queryKey: ["triage-task", 3, agent.key],
-    staleTime: Infinity,
-    queryFn: async (): Promise<string | null> => {
-      const timeline = paseo.agents.ref(agent).timeline;
-      const tail = await timeline.refetch({ direction: "tail", limit: 1 });
-      const start = await timeline.refetch({ direction: "after", cursor: { epoch: tail.epoch, seq: 0 }, limit: 50 });
-      let items = start.entries.map((entry) => entry.item);
-      // Covers histories that number from 0, where "after 0" skips the first row.
-      if (start.hasOlder && start.startCursor) {
-        const before = await timeline.refetch({ direction: "before", cursor: start.startCursor, limit: 5 });
-        items = [...before.entries.map((entry) => entry.item), ...items];
-      }
-      // The first prompt the user actually wrote, if it says enough to name the work: a bare
-      // "yes" or "go ahead" does not. None found means no Task line.
-      for (const item of items) {
-        if (item.type !== "user_message" || isInjected(item.text)) continue;
-        const text = item.text.trim();
-        if (text.split(/\s+/).length >= 3) return text;
-      }
-      return null;
-    },
-  }).data ?? null;
 }

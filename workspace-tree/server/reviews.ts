@@ -154,6 +154,17 @@ async function readFromGitHub(): Promise<ReviewItem[]> {
   return [...items.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+/**
+ * Why a lookup failed, in words: `gh`'s own first line ("error connecting to api.github.com"),
+ * not Node's "Command failed: gh api graphql -f query=…", which only repeats the command.
+ */
+function describeFailure(error: unknown): string {
+  const stderr = (error as { stderr?: unknown } | null)?.stderr;
+  const said = typeof stderr === "string" ? stderr.split("\n").find((line) => line.trim()) : undefined;
+  if (said) return said.trim();
+  return error instanceof Error ? error.message.split("\n")[0] : String(error);
+}
+
 function startRefresh(): Promise<ReviewSnapshot> {
   refreshing ??= readFromGitHub()
     .then((items): ReviewSnapshot => {
@@ -162,11 +173,11 @@ function startRefresh(): Promise<ReviewSnapshot> {
       return fresh;
     })
     // A failed lookup keeps the last good list and says why.
-    .catch((error: unknown): ReviewSnapshot => ({
-      items: snapshot?.items ?? [],
-      fetchedAt: snapshot?.fetchedAt ?? new Date().toISOString(),
-      error: error instanceof Error ? error.message.split("\n")[0] : String(error),
-    }))
+    .catch((error: unknown): ReviewSnapshot => {
+      const reason = describeFailure(error);
+      console.error(`[workspace-tree] Review lookup failed, serving last good list: ${reason}`);
+      return { items: snapshot?.items ?? [], fetchedAt: snapshot?.fetchedAt ?? new Date().toISOString(), error: reason };
+    })
     .then((next) => {
       snapshot = next;
       return next;

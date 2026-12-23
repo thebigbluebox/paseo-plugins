@@ -117,10 +117,12 @@ function indicatorColor(indicator: WorkspaceIndicator, colors: Colors): string |
 
 /** Most urgent first; a folded parent shows the most urgent status hidden inside it. */
 const URGENCY: Record<WorkspaceIndicator, number> = {
-  failed: 4,
-  needs_input: 3,
-  attention: 2,
-  running: 1,
+  failed: 5,
+  needs_input: 4,
+  attention: 3,
+  running: 2,
+  // Paseo 0.21+: no turn is running, but the agent's background work is.
+  waiting: 1,
   done: 0,
 };
 
@@ -649,7 +651,11 @@ export function WorkspaceTree(view: PluginSidebarViewProps) {
     hosts: filter.hosts.length ? filter.hosts : undefined,
     where: (workspace) => !workspace.background && !workspace.archivingAt,
     orderBy: ["createdAt", "desc"],
-    groupBy: (workspace) => ({ key: workspace.project.key, title: workspace.projectDisplayName }),
+    // Paseo 0.21+ allows a workspace with no project; group those per host.
+    groupBy: (workspace) => ({
+      key: workspace.project?.key ?? `no-project:${workspace.hostId}`,
+      title: workspace.projectDisplayName ?? undefined,
+    }),
   });
   const groups = useMemo(
     () => (filter.projects.length ? hostGroups.filter((group) => filter.projects.includes(group.key)) : hostGroups),

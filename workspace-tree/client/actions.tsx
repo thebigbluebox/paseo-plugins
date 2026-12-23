@@ -24,6 +24,8 @@ interface ArchiveRisk {
   unpushed: number;
   /** Workspaces nested directly under this one; they move to the top level when it goes. */
   children: number;
+  /** Why Paseo or a plugin blocked the archive (Paseo 0.21+), as it reported them. */
+  warnings: string[];
 }
 
 /** 204913 → "205k", 15642 → "15.6k": large diffs otherwise crowd out the title. */
@@ -162,11 +164,37 @@ export function RowActions({
     [toast],
   );
 
-  const archive = useCallback(() => {
-    setMenuOpen(false);
-    setRisk(null);
-    void attempt(() => handle().archive(), "Could not archive", `Archived ${info?.title ?? "workspace"}`);
-  }, [attempt, handle, info?.title]);
+  // Since Paseo 0.21 a blocked archive does not throw: it resolves with no `archivedAt` and the
+  // warnings that blocked it (uncommitted work, a running agent, a plugin's check). Show those
+  // and let the user force it, rather than reporting an archive that never happened.
+  const archive = useCallback(
+    async (force: boolean) => {
+      setMenuOpen(false);
+      setRisk(null);
+      try {
+        const result = await handle().archive({ force });
+        if (result.archivedAt) {
+          toast.show(`Archived ${info?.title ?? "workspace"}`, { variant: "success" });
+        } else if (result.warnings?.length) {
+          setRisk({
+            additions: 0,
+            deletions: 0,
+            dirty: false,
+            unpushed: 0,
+            children: childCount,
+            warnings: result.warnings.map((warning) =>
+              warning.plugin ? `${warning.message} (${warning.plugin.name})` : warning.message,
+            ),
+          });
+        } else {
+          toast.error(`Could not archive: ${result.error ?? "Paseo did not archive it"}`);
+        }
+      } catch (error) {
+        toast.error(`Could not archive: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    },
+    [handle, toast, info?.title, childCount],
+  );
   // Archive lives only in the ⋮ menu: a one-click hover button made accidental archives too
   // easy. A dialog first lists what would be lost (uncommitted changes, unpushed commits, as
   // Paseo's own archive warning does) and any child workspaces that would lose their group.
@@ -179,9 +207,10 @@ export function RowActions({
     const dirty = !!git?.isDirty || additions + deletions > 0;
     const unpushed = git?.aheadOfOrigin ?? 0;
     if (dirty || unpushed > 0 || childCount > 0) {
-      setRisk({ additions, deletions, dirty, unpushed, children: childCount });
+      setRisk({ additions, deletions, dirty, unpushed, children: childCount, warnings: [] });
     } else {
-      archive();
+      // Nothing local to warn about; Paseo's own checks still run and can block it.
+      void archive(false);
     }
   }, [handle, info?.additions, info?.deletions, childCount, archive]);
 
@@ -342,6 +371,14 @@ export function RowActions({
               </Text>
             ) : null}
           </View>
+          {risk && risk.warnings.length > 0 ? (
+            <View style={{ gap: 4 }}>
+              <Text style={{ color: colors.foreground, fontSize: 13 }}>Paseo stopped this archive:</Text>
+              {risk.warnings.map((warning) => (
+                <Text key={warning} style={{ color: colors.foreground, fontSize: 13 }}>{`• ${warning}`}</Text>
+              ))}
+            </View>
+          ) : null}
           {risk && risk.children > 0 ? (
             <Text style={{ color: colors.foreground, fontSize: 13 }}>
               {risk.children === 1
@@ -351,7 +388,14 @@ export function RowActions({
           ) : null}
           <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>
             <MenuItem icon="X" label="Cancel" colors={colors} onPress={() => setRisk(null)} />
-            <MenuItem icon="Archive" label="Archive" colors={colors} danger onPress={archive} />
+            {/* The user has now seen every warning, so this archive is forced. */}
+            <MenuItem
+              icon="Archive"
+              label={risk && risk.warnings.length > 0 ? "Archive anyway" : "Archive"}
+              colors={colors}
+              danger
+              onPress={() => void archive(true)}
+            />
           </View>
         </Modal.Content>
       </Modal>

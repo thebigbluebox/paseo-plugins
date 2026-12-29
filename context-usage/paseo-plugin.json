@@ -1,0 +1,9 @@
+{
+  "id": "paseo-context-usage",
+  "name": "Context usage",
+  "description": "Shows which agent chats are using the most context",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.22.0"
+  }
+}

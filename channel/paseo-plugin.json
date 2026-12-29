@@ -1,0 +1,9 @@
+{
+  "id": "paseo-channel",
+  "name": "Channel",
+  "description": "A TV guide of every workspace's running app, with a channel agent you can ask about progress and design",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.22.0"
+  }
+}
